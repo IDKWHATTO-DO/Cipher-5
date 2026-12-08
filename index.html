@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full antialiased">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CIPHER 5: 5-Stage Trivia Mystery</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts: Orbitron & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            cyber: ['Orbitron', 'sans-serif']
+          },
+          colors: {
+            obsidian: {
+              950: '#030108',
+              900: '#080314',
+              850: '#0e0624',
+              800: '#140934',
+              750: '#1c0d46'
+            },
+            neon: {
+              violet: '#8b5cf6',
+              fuchsia: '#d946ef',
+              cyan: '#00f0ff',
+              gold: '#fbbf24',
+              emerald: '#10b981',
+              rose: '#f43f5e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Pitch-Black & Deep Neon Dark Purple Base */
+    body {
+      background-color: #030108;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(217, 70, 239, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(0, 240, 255, 0.10) 0%, transparent 50%),
+        linear-gradient(180deg, #030108 0%, #080314 100%);
+      background-attachment: fixed;
+      color: #f5f3ff;
+    }
+
+    /* Glassmorphic Card Styling */
+    .glass-card {
+      background: rgba(14, 6, 36, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), inset 0 0 18px rgba(139, 92, 246, 0.08);
+    }
+
+    .glass-card-elevated {
+      background: rgba(20, 9, 52, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(217, 70, 239, 0.35);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85), inset 0 0 22px rgba(217, 70, 239, 0.1);
+    }
+
+    /* Neon Text & Emblem Glows */
+    .glow-violet {
+      text-shadow: 0 0 22px rgba(139, 92, 246, 0.65);
+    }
+    .glow-cyan {
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.65);
+    }
+    .glow-gold {
+      text-shadow: 0 0 20px rgba(251, 191, 36, 0.65);
+    }
+
+    @keyframes emblemPulse {
+      0%, 100% { box-shadow: 0 0 16px rgba(217, 70, 239, 0.45), 0 0 30px rgba(0, 240, 255, 0.2); }
+      50% { box-shadow: 0 0 24px rgba(0, 240, 255, 0.65), 0 0 40px rgba(139, 92, 246, 0.35); }
+    }
+    .cipher-emblem {
+      animation: emblemPulse 3.2s infinite ease-in-out;
+    }
+
+    /* Screen Shake Animation for Wrong Guess (Silent Visual Feedback) */
+    @keyframes screenShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-8px, 2px, 0); }
+      30% { transform: translate3d(8px, -2px, 0); }
+      45% { transform: translate3d(-10px, 3px, 0); }
+      60% { transform: translate3d(10px, -3px, 0); }
+      75% { transform: translate3d(-5px, 1px, 0); }
+      90% { transform: translate3d(5px, -1px, 0); }
+    }
+    .shake-anim {
+      animation: screenShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Clue Unlock Pop Animation */
+    @keyframes clueRevealPop {
+      0% { opacity: 0.35; transform: scale(0.985) translateY(4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .clue-unlocked-anim {
+      animation: clueRevealPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Dark Purple Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #030108;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(217, 70, 239, 0.8);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-obsidian-950 text-purple-50 select-none overflow-x-hidden">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="w-full bg-obsidian-950/90 backdrop-blur-md border-b border-purple-900/50 sticky top-0 z-40 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand Identity: CIPHER 5 -->
+      <div class="flex items-center gap-3 cursor-pointer group" onclick="goToLanding()">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neon-fuchsia via-neon-violet to-neon-cyan p-[2px] cipher-emblem">
+          <div class="w-full h-full rounded-[14px] bg-obsidian-900 flex items-center justify-center relative">
+            <i class="fa-solid fa-lock text-neon-cyan text-base"></i>
+            <i class="fa-solid fa-magnifying-glass text-neon-fuchsia text-[11px] absolute bottom-1.5 right-1.5"></i>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-cyber font-black text-xl sm:text-2xl tracking-wider bg-gradient-to-r from-neon-cyan via-purple-200 to-neon-fuchsia bg-clip-text text-transparent group-hover:brightness-110 transition">
+              CIPHER 5
+            </h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-neon-violet/20 border border-neon-violet/40 text-neon-cyan font-cyber font-bold text-[10px] tracking-widest uppercase">
+              V5.0
+            </span>
+          </div>
+          <p class="text-[10px] sm:text-xs font-cyber font-bold text-purple-300/75 tracking-widest uppercase">
+            5-Stage Trivia Mystery
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Header Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Active Round Counter Pill (Visible in Play Arena) -->
+        <div id="header-round-pill" class="hidden px-3.5 py-2 rounded-xl bg-obsidian-850 border border-purple-700/50 font-cyber font-extrabold text-xs text-neon-cyan">
+          ROUND <span id="header-current-round">1</span> OF <span id="header-total-rounds">10</span>
+        </div>
+
+        <!-- Audio Mute Toggle -->
+        <button onclick="toggleAudioMute()" id="btn-audio-toggle" class="p-2.5 px-3 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-purple-700/50 text-purple-200 hover:text-white transition flex items-center gap-1.5 text-xs font-cyber font-bold" title="Toggle Audio (M)">
+          <i id="audio-status-icon" class="fa-solid fa-volume-high text-neon-cyan"></i>
+          <span id="audio-status-label" class="hidden md:inline">SOUND ON</span>
+        </button>
+
+        <!-- Return to Setup Button -->
+        <button onclick="goToLanding()" class="px-3.5 py-2 rounded-xl bg-obsidian-850 hover:bg-purple-900/50 border border-purple-700/50 text-xs font-cyber font-bold text-purple-200 hover:text-white transition flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders text-neon-fuchsia"></i>
+          <span>Setup</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full"></div>
+
+  <!-- =====================================================================
+       SCREEN 1: LANDING PAGE SETUP (#screen-landing)
+       ===================================================================== -->
+  <main id="screen-landing" class="flex-grow max-w-6xl mx-auto w-full px-4 py-8 flex flex-col justify-center space-y-8">
+    
+    <!-- Hero Header -->
+    <div class="text-center space-y-4 max-w-3xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neon-fuchsia/15 border border-neon-fuchsia/40 text-neon-fuchsia font-cyber font-extrabold text-xs uppercase tracking-widest">
+        <i class="fa-solid fa-shield-halved text-neon-cyan"></i> Single-Device Classroom Edition
+      </div>
+
+      <h1 class="font-cyber font-black text-4xl sm:text-6xl tracking-tight text-white glow-violet leading-tight">
+        CIPHER 5
+        <span class="block text-xl sm:text-3xl mt-2 bg-gradient-to-r from-neon-cyan via-purple-200 to-neon-gold bg-clip-text text-transparent">
+          5-Stage Trivia Mystery
+        </span>
+      </h1>
+
+      <p class="text-purple-200/80 text-sm sm:text-base leading-relaxed">
+        Every mystery unfolds across <strong class="text-white">5 progressive clues</strong> worth
+        <span class="text-neon-gold font-cyber font-bold">500</span>,
+        <span class="text-neon-fuchsia font-cyber font-bold">400</span>,
+        <span class="text-neon-cyan font-cyber font-bold">300</span>,
+        <span class="text-purple-300 font-cyber font-bold">200</span>, and
+        <span class="text-neon-rose font-cyber font-bold">100 PTS</span>.
+        Teams lock in early to freeze high point values—<strong class="text-neon-cyan">first correct lock-in wins!</strong>
+      </p>
+    </div>
+
+    <!-- Setup Configuration Glass Card -->
+    <div class="glass-card-elevated rounded-3xl p-6 sm:p-8 space-y-8">
+      
+      <!-- 1. Category Selector -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="font-cyber font-extrabold text-xs uppercase tracking-widest text-neon-cyan flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-neon-fuchsia"></i> 1. Choose Mystery Category
+          </label>
+          <span class="text-xs text-purple-300/70">32 Balanced Mysteries Available</span>
+        </div>
+
+        <div id="landing-category-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- 2. Game Length Selector -->
+      <div class="space-y-3 border-t border-purple-900/50 pt-6">
+        <label class="font-cyber font-extrabold text-xs uppercase tracking-widest text-neon-cyan flex items-center gap-2">
+          <i class="fa-solid fa-flag-checkered text-neon-gold"></i> 2. Select Game Length
+        </label>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button onclick="selectRoundCount(5)" id="len-btn-5" class="len-btn py-3.5 px-4 rounded-2xl bg-obsidian-900 border border-purple-800/60 hover:border-neon-fuchsia text-purple-200 font-cyber font-bold text-xs sm:text-sm transition">
+            5 Rounds
+          </button>
+          <button onclick="selectRoundCount(10)" id="len-btn-10" class="len-btn py-3.5 px-4 rounded-2xl bg-gradient-to-r from-neon-violet to-neon-fuchsia border border-neon-fuchsia text-white font-cyber font-black text-xs sm:text-sm shadow-lg shadow-neon-fuchsia/25 transition">
+            10 Rounds
+          </button>
+          <button onclick="selectRoundCount(15)" id="len-btn-15" class="len-btn py-3.5 px-4 rounded-2xl bg-obsidian-900 border border-purple-800/60 hover:border-neon-fuchsia text-purple-200 font-cyber font-bold text-xs sm:text-sm transition">
+            15 Rounds
+          </button>
+          <button onclick="selectRoundCount('all')" id="len-btn-all" class="len-btn py-3.5 px-4 rounded-2xl bg-obsidian-900 border border-purple-800/60 hover:border-neon-fuchsia text-purple-200 font-cyber font-bold text-xs sm:text-sm transition">
+            Full Deck
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Team Roster Setup (2 to 8 Teams) -->
+      <div class="space-y-4 border-t border-purple-900/50 pt-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="font-cyber font-extrabold text-xs uppercase tracking-widest text-neon-gold flex items-center gap-2">
+            <i class="fa-solid fa-users text-neon-gold"></i> 3. Classroom Team Roster (2–8 Teams)
+          </label>
+          <button onclick="addLandingTeam()" id="btn-add-team" class="px-4 py-2 rounded-xl bg-neon-cyan/15 hover:bg-neon-cyan/25 border border-neon-cyan/40 text-neon-cyan font-cyber font-bold text-xs transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> Add Team
+          </button>
+        </div>
+
+        <div id="landing-teams-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Launch Session CTA -->
+      <div class="pt-4 border-t border-purple-900/50">
+        <button onclick="startGameSession()" class="w-full py-5 rounded-2xl bg-gradient-to-r from-neon-fuchsia via-neon-violet to-neon-cyan hover:brightness-110 text-obsidian-950 font-cyber font-black text-lg sm:text-xl tracking-wider shadow-xl shadow-neon-fuchsia/30 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-3">
+          <i class="fa-solid fa-play"></i>
+          <span>START GAME SESSION</span>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       SCREEN 2: PLAY ARENA (#screen-game)
+       ===================================================================== -->
+  <main id="screen-game" class="hidden flex-grow max-w-7xl mx-auto w-full px-4 py-5 flex-col justify-between gap-5">
+    
+    <!-- TOP ARENA STATUS BAR -->
+    <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row items-center justify-between gap-4">
+      
+      <!-- Topic & Round Counter -->
+      <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+        <span id="arena-topic-pill" class="px-3.5 py-2 rounded-xl bg-neon-violet/20 border border-neon-violet/50 text-purple-100 font-cyber font-extrabold text-xs uppercase tracking-wider flex items-center gap-2">
+          <i id="arena-topic-icon" class="fa-solid fa-shuffle text-neon-fuchsia"></i>
+          <span id="arena-topic-name">MIXED BAG</span>
+        </span>
+
+        <span class="px-3.5 py-2 rounded-xl bg-obsidian-900 border border-purple-800/60 text-neon-cyan font-cyber font-extrabold text-xs uppercase tracking-wider">
+          Round <span id="arena-round-current">1</span> of <span id="arena-round-total">10</span>
+        </span>
+      </div>
+
+      <!-- Active Clue Reward Indicator -->
+      <div class="px-6 py-2.5 rounded-2xl bg-obsidian-900/90 border border-neon-gold/50 flex items-center gap-3 shadow-lg shadow-neon-gold/10">
+        <i class="fa-solid fa-coins text-neon-gold text-2xl"></i>
+        <div>
+          <div class="text-[10px] font-cyber font-bold uppercase tracking-widest text-purple-300/80">Active Clue Reward</div>
+          <div id="arena-active-reward" class="font-cyber font-black text-2xl sm:text-3xl text-neon-gold glow-gold leading-none">
+            500 PTS
+          </div>
+        </div>
+      </div>
+
+      <!-- Reveal Next Clue Button -->
+      <button onclick="unlockNextClue()" id="btn-reveal-next-clue" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-gradient-to-r from-neon-fuchsia to-neon-violet hover:brightness-110 text-white font-cyber font-black text-xs sm:text-sm tracking-wide shadow-lg shadow-neon-fuchsia/30 transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-key text-neon-cyan"></i>
+        <span>Reveal Next Clue (Space)</span>
+      </button>
+    </div>
+
+    <!-- MAIN ARENA GRID: LEFT (5 CLUES + ANSWER REVEAL) | RIGHT (LOCK-IN & HOST CONTROLS) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      
+      <!-- LEFT 7 COLUMNS: 5 PROGRESSIVE CLUE CARDS + ANSWER BANNER -->
+      <div class="lg:col-span-7 space-y-3">
+        <div id="arena-clues-list" class="space-y-3">
+          <!-- 5 Progressive Clue Cards rendered here -->
+        </div>
+
+        <!-- REVEALED ANSWER SHOWCASE CARD -->
+        <div id="arena-answer-card" class="hidden glass-card-elevated rounded-3xl p-6 border-2 border-neon-cyan bg-gradient-to-br from-obsidian-800 via-obsidian-850 to-obsidian-950 space-y-3 relative overflow-hidden">
+          <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+            <div id="answer-reveal-icon" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-neon-cyan to-neon-violet text-obsidian-950 flex items-center justify-center text-3xl shrink-0 shadow-lg shadow-neon-cyan/30">
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <div class="space-y-1 flex-grow">
+              <div id="answer-reveal-subtitle" class="font-cyber font-extrabold text-xs uppercase tracking-widest text-neon-cyan">
+                CATEGORY SUBTITLE
+              </div>
+              <h2 id="answer-reveal-title" class="font-cyber font-black text-2xl sm:text-4xl text-white glow-cyan tracking-wide">
+                MYSTERY IDENTITY
+              </h2>
+            </div>
+          </div>
+          <p id="answer-reveal-fact" class="text-xs sm:text-sm text-purple-100/90 bg-obsidian-950/75 border border-purple-800/60 p-3.5 rounded-2xl leading-relaxed">
+            Summary fact displayed upon reveal.
+          </p>
+        </div>
+      </div>
+
+      <!-- RIGHT 5 COLUMNS: LOCK-IN CONTROLS, PRIORITY QUEUE & HOST ACTIONS -->
+      <div class="lg:col-span-5 space-y-4">
+        
+        <!-- 1. TEAM LOCK-IN TRIGGER PANEL -->
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-purple-900/50 pb-2.5">
+            <span class="font-cyber font-black text-xs uppercase tracking-wider text-neon-fuchsia flex items-center gap-2">
+              <i class="fa-solid fa-fingerprint text-neon-cyan"></i> Team Lock-In Panel
+            </span>
+            <span class="text-[11px] font-cyber text-purple-300/70">Keys 1–8</span>
+          </div>
+
+          <p class="text-xs text-purple-200/75 leading-snug">
+            Locking in freezes the current clue reward (<strong id="lockin-current-pts-hint" class="text-neon-gold">500 PTS</strong>). Teams cannot change or re-lock once submitted.
+          </p>
+
+          <div id="arena-lockin-buttons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+            <!-- Team lock-in buttons populated dynamically -->
+          </div>
+        </div>
+
+        <!-- 2. CHRONOLOGICAL LOCK-IN PRIORITY QUEUE -->
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-purple-900/50 pb-2.5">
+            <span class="font-cyber font-black text-xs uppercase tracking-wider text-neon-gold flex items-center gap-2">
+              <i class="fa-solid fa-list-ol text-neon-gold"></i> Priority Lock-In Queue
+            </span>
+            <button onclick="resetRoundLockInQueue()" class="text-[11px] font-cyber font-bold text-purple-300/70 hover:text-neon-rose transition">
+              Clear Queue
+            </button>
+          </div>
+
+          <!-- Priority Rule Reminder Banner -->
+          <div class="px-3 py-2 rounded-xl bg-obsidian-900/90 border border-purple-800/60 text-[11px] text-purple-200/85 flex items-center gap-2">
+            <i class="fa-solid fa-scale-balanced text-neon-cyan shrink-0"></i>
+            <span><strong>First-Correct-Wins:</strong> Earliest correct lock-in wins. Wrong guesses pass priority down the line.</span>
+          </div>
+
+          <div id="arena-priority-queue" class="space-y-2.5">
+            <!-- Chronological lock-in items populated dynamically -->
+          </div>
+        </div>
+
+        <!-- 3. UNIFIED HOST ANSWER & EVALUATION AREA -->
+        <div class="glass-card-elevated rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-purple-900/50 pb-2.5">
+            <span class="font-cyber font-black text-xs uppercase tracking-wider text-neon-cyan flex items-center gap-2">
+              <i class="fa-solid fa-gavel text-neon-fuchsia"></i> Host Round Controls
+            </span>
+            <span class="text-[11px] font-cyber text-purple-300/70">R / N / X</span>
+          </div>
+
+          <!-- Side-by-Side REVEAL ANSWER & NEXT MYSTERY -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="revealAnswer()" id="btn-reveal-answer" class="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-neon-gold to-amber-500 hover:brightness-110 text-obsidian-950 font-cyber font-black text-xs sm:text-sm shadow-lg shadow-neon-gold/25 transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-eye"></i>
+              <span>REVEAL ANSWER (R)</span>
+            </button>
+
+            <button onclick="nextMystery()" id="btn-next-mystery" class="py-3.5 px-3 rounded-2xl bg-gradient-to-r from-neon-cyan to-sky-400 hover:brightness-110 text-obsidian-950 font-cyber font-black text-xs sm:text-sm shadow-lg shadow-neon-cyan/25 transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-forward-step"></i>
+              <span>NEXT MYSTERY (N)</span>
+            </button>
+          </div>
+
+          <!-- Silent Visual Wrong Guess Button -->
+          <button onclick="triggerWrongGuess()" class="w-full py-2.5 px-4 rounded-xl bg-neon-rose/15 hover:bg-neon-rose/25 border border-neon-rose/40 text-rose-300 font-cyber font-bold text-xs transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-circle-xmark"></i>
+            <span>WRONG GUESS VISUAL SHAKE (X)</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- LIVE CLASSROOM SCOREBOARD FOOTER -->
+    <div class="glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="font-cyber font-black text-xs uppercase tracking-widest text-purple-200 flex items-center gap-2">
+          <i class="fa-solid fa-trophy text-neon-gold"></i> Live Classroom Scoreboard
+        </span>
+        <button onclick="openResetScoresModal()" class="px-3 py-1 rounded-lg bg-obsidian-900 hover:bg-neon-rose/20 border border-purple-800/60 hover:border-neon-rose/40 text-[11px] font-cyber font-bold text-purple-300 hover:text-rose-300 transition">
+          Reset Scores
+        </button>
+      </div>
+
+      <div id="arena-scoreboard-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-2.5">
+        <!-- Team score cards populated dynamically -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- =====================================================================
+       SCREEN 3: VICTORY PODIUM (#screen-podium)
+       ===================================================================== -->
+  <main id="screen-podium" class="hidden flex-grow max-w-5xl mx-auto w-full px-4 py-10 flex-col items-center justify-center text-center space-y-8">
+    
+    <div class="space-y-3">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neon-gold/15 border border-neon-gold/40 text-neon-gold font-cyber font-extrabold text-xs uppercase tracking-widest animate-bounce">
+        <i class="fa-solid fa-crown"></i> Session Complete
+      </div>
+      <h1 class="font-cyber font-black text-4xl sm:text-6xl text-white glow-gold tracking-wider">
+        VICTORY PODIUM
+      </h1>
+      <p class="text-purple-200/80 text-sm sm:text-base">
+        Final standings for <strong class="text-neon-cyan">CIPHER 5</strong>!
+      </p>
+    </div>
+
+    <!-- Top 3 Podium Cards -->
+    <div id="podium-top3-grid" class="w-full grid grid-cols-1 md:grid-cols-3 gap-5 items-end max-w-4xl">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Remaining Teams Standings (If more than 3 teams) -->
+    <div id="podium-runners-up" class="hidden w-full max-w-2xl glass-card rounded-2xl p-4 space-y-2">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Replay / Setup Buttons -->
+    <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+      <button onclick="startGameSession()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-neon-fuchsia via-neon-violet to-neon-cyan hover:brightness-110 text-obsidian-950 font-cyber font-black text-base shadow-xl shadow-neon-fuchsia/30 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+        <i class="fa-solid fa-rotate-right"></i>
+        <span>Play Another Session</span>
+      </button>
+
+      <button onclick="goToLanding()" class="px-7 py-4 rounded-2xl bg-obsidian-850 hover:bg-obsidian-800 border border-purple-700/60 text-purple-100 font-cyber font-bold text-base transition flex items-center gap-2">
+        <i class="fa-solid fa-sliders text-neon-fuchsia"></i>
+        <span>Change Category / Teams</span>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- CUSTOM CONFIRMATION MODAL (No alert/confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-obsidian-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card-elevated max-w-sm w-full rounded-3xl p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-neon-rose/20 border border-neon-rose/40 text-neon-rose flex items-center justify-center text-xl mx-auto">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="font-cyber font-black text-lg text-white">Reset All Team Scores?</h3>
+      <p class="text-xs text-purple-200/80 leading-relaxed">
+        This will set every team's score back to <strong>0 PTS</strong> for the current session.
+      </p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="closeResetScoresModal()" class="py-2.5 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-purple-700/60 text-purple-200 font-cyber font-bold text-xs transition">
+          Cancel
+        </button>
+        <button onclick="confirmResetScores()" class="py-2.5 rounded-xl bg-neon-rose hover:brightness-110 text-white font-cyber font-black text-xs shadow-lg shadow-neon-rose/25 transition">
+          Reset Scores
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="w-full border-t border-purple-900/40 bg-obsidian-950/90 py-3 px-4 text-center text-[11px] font-cyber text-purple-300/60 tracking-wider">
+    CIPHER 5 &bull; 5-Stage Trivia Mystery &bull; Single-Device Classroom Edition
+  </footer>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT ENGINE
+       ===================================================================== -->
+  <script>
+    /* =====================================================================
+       1. BUILT-IN WEB AUDIO API SYNTHESIZER (NO WRONG-GUESS BUZZER)
+       ===================================================================== */
+    class CipherAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      // Ascending crystalline chime when unlocking a clue
+      playClueUnlock() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+
+          gain.gain.setValueAtTime(0.14, now + idx * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.22);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + idx * 0.045 + 0.22);
+        });
+      }
+
+      // Crisp dual-tone lock-in confirmation pulse
+      playLockIn() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(740, now);
+        osc.frequency.exponentialRampToValueAtTime(1108.73, now + 0.12);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      // Celebratory synth brass/bell fanfare on answer reveal / round win
+      playVictoryFanfare() {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        chord.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+
+          gain.gain.setValueAtTime(0.2, now + idx * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.45);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.45);
+        });
+      }
+
+      // Intentionally silent on wrong guesses (No harsh buzzer)
+      playWrongBuzzer() {
+        return;
+      }
+    }
+
+    const audio = new CipherAudioEngine();
+
+    /* =====================================================================
+       2. BALANCED 32-MYSTERY DATABASE (MEDIUM DIFFICULTY CURVE)
+       ===================================================================== */
+    const CATEGORIES = [
+      { id: 'mixed', name: 'Mixed Bag', desc: 'All Topics Combined', icon: 'fa-shuffle', accent: 'text-neon-fuchsia' },
+      { id: 'countries', name: 'Countries & Places', desc: '7 World Destinations', icon: 'fa-earth-americas', accent: 'text-neon-cyan' },
+      { id: 'figures', name: 'Famous Figures', desc: '7 Trailblazers & Icons', icon: 'fa-user-astronaut', accent: 'text-neon-gold' },
+      { id: 'animals', name: 'Animals & Nature', desc: '6 Remarkable Species', icon: 'fa-paw', accent: 'text-neon-emerald' },
+      { id: 'popculture', name: 'Movies & Characters', desc: '6 Iconic Heroes & Films', icon: 'fa-film', accent: 'text-neon-violet' },
+      { id: 'science', name: 'Science & Inventions', desc: '6 Breakthroughs & Wonders', icon: 'fa-atom', accent: 'text-sky-400' }
+    ];
+
+    const MYSTERY_DATABASE = [
+      /* ---------------- COUNTRIES & PLACES (7) ---------------- */
+      {
+        id: 'cnt_iceland',
+        category: 'countries',
+        categoryLabel: 'Countries & Places',
+        name: 'Iceland',
+        subtitle: 'Island Nation • North Atlantic',
+        icon: 'fa-volcano',
+        fact: 'Capital: Reykjavik. Positioned directly over the Mid-Atlantic Ridge, it generates nearly 100% of its electricity from geothermal and hydroelectric energy.',
+        clues: [
+          'Sitting directly on top of the Mid-Atlantic Ridge, this island nation generates nearly 100% of its electricity from renewable geothermal and hydro power.',
+          'Its parliament, the Althing, was founded in 930 AD and is one of the oldest surviving legislative assemblies in the world.',
+          'Despite its chilly name, the Gulf Stream warms its coast, and it is famous for active volcanoes, geysers, and black-sand beaches.',
+          'Its capital, Reykjavik, is the northernmost capital of a sovereign state, and visitors flock to its milky-blue Blue Lagoon spa.',
+          'Nicknamed the "Land of Fire and Ice," this Nordic island sits just south of the Arctic Circle between Greenland and Norway.'
+        ]
+      },
+      {
+        id: 'cnt_peru',
+        category: 'countries',
+        categoryLabel: 'Countries & Places',
+        name: 'Peru',
+        subtitle: 'South America • Andes & Amazon',
+        icon: 'fa-mountain-sun',
+        fact: 'Capital: Lima. Center of the ancient Inca Empire and home to over 3,000 native varieties of potatoes.',
+        clues: [
+          'Over 3,000 varieties of potatoes originate in this country’s high mountain valleys, where they were first domesticated thousands of years ago.',
+          'Its geography spans three distinct zones: an arid Pacific coast, the towering Andes mountains, and the dense Amazon rainforest.',
+          'Mysterious giant geometric animal drawings known as the Nazca Lines are etched into its southern desert floor.',
+          'It was the heartland of the vast Inca Empire, whose royal language Quechua is still spoken by millions alongside Spanish.',
+          'Its capital is Lima, and high in its Andes mountains sits the famous 15th-century stone citadel of Machu Picchu.'
+        ]
+      },
+      {
+        id: 'cnt_southkorea',
+        category: 'countries',
+        categoryLabel: 'Countries & Places',
+        name: 'South Korea',
+        subtitle: 'East Asia • Korean Peninsula',
+        icon: 'fa-microchip',
+        fact: 'Capital: Seoul. A global powerhouse in semiconductors, shipbuilding, K-pop music, and competitive esports.',
+        clues: [
+          'This nation boasts some of the fastest average internet speeds on Earth and pioneered stadium esports as a mainstream spectator sport.',
+          'Its phonetic alphabet, Hangul, was scientifically designed in the 15th century by King Sejong the Great to boost literacy.',
+          'Separated from its northern neighbor by the heavily fortified DMZ, it is a global leader in electronics, cars, and shipbuilding.',
+          'Its traditional fermented cabbage dish, kimchi, is served at nearly every meal, and the martial art taekwondo originated here.',
+          'Its bustling capital is Seoul, and it is the birthplace of global cultural phenomena like K-pop and the series Squid Game.'
+        ]
+      },
+      {
+        id: 'cnt_switzerland',
+        category: 'countries',
+        categoryLabel: 'Countries & Places',
+        name: 'Switzerland',
+        subtitle: 'Central Europe • Alpine Nation',
+        icon: 'fa-mountain',
+        fact: 'De facto Capital: Bern. Renowned for armed neutrality, direct democracy, precision watchmaking, and Alpine peaks.',
+        clues: [
+          'This landlocked nation recognizes four official languages—German, French, Italian, and Romansh—and practices direct democracy via frequent public votes.',
+          'Home to the headquarters of the International Red Cross and CERN, the world’s largest particle physics laboratory.',
+          'It has maintained strict armed neutrality in international wars since 1815, aided by its rugged mountain terrain.',
+          'World-renowned for precision mechanical watches, international banking, creamy milk chocolate, and melted cheese fondue.',
+          'Its square red flag features a bold white cross, and the pyramid-shaped Matterhorn rises along its southern Alpine border.'
+        ]
+      },
+      {
+        id: 'cnt_kenya',
+        category: 'countries',
+        categoryLabel: 'Countries & Places',
+        name: 'Kenya',
+        subtitle: 'East Africa • Equator & Rift Valley',
+        icon: 'fa-sun',
+        fact: 'Capital: Nairobi. Famous for the Great Rift Valley, the Maasai Mara wildlife reserve, and world-champion distance runners.',
+        clues: [
+          'High-altitude training camps in this country’s Great Rift Valley have produced the majority of the world’s record-breaking marathon runners.',
+          'The Equator cuts right across the middle of this Indian Ocean nation, whose official languages are Swahili and English.',
+          'Every year, over a million wildebeest and zebras cross its Maasai Mara plains during the Great Migration.',
+          'Named after its second-highest mountain peak, its red, black, and green flag features a traditional Maasai shield and two crossed spears.',
+          'Its capital city, Nairobi, is the only major metropolis in the world with a wild national park full of lions and rhinos right on its border.'
+        ]
+      },
+      {
+        id: 'cnt_newzealand',
+        category: 'countries',
+        categoryLabel: 'Countries & Places',
+        name: 'New Zealand',
+        subtitle: 'Oceania • South Pacific',
+        icon: 'fa-kiwi-bird',
+        fact: 'Capital: Wellington. Composed of two main islands, rich in Māori heritage and dramatic volcanic and fjord landscapes.',
+        clues: [
+          'Because it was one of the last major landmasses settled by humans, it has no native land snakes and is home to flightless nocturnal birds.',
+          'Indigenous Māori culture is central to national life, including the traditional ceremonial posture dance known as the haka.',
+          'Separated from its nearest continental neighbor by over 1,000 miles of the Tasman Sea, it consists of a North and South Island.',
+          'Its dramatic fjords, volcanoes, and rolling green hills served as the filming location for Middle-earth in The Lord of the Rings.',
+          'Its capital is Wellington, its rugby team is the All Blacks, and its citizens share a nickname with the flightless kiwi bird.'
+        ]
+      },
+      {
+        id: 'cnt_greece',
+        category: 'countries',
+        categoryLabel: 'Countries & Places',
+        name: 'Greece',
+        subtitle: 'Southeastern Europe • Mediterranean',
+        icon: 'fa-landmark-dome',
+        fact: 'Capital: Athens. Cradle of Western democracy, classical philosophy, theater, and the ancient Olympic Games.',
+        clues: [
+          'With over 6,000 islands scattered across the Aegean and Ionian Seas, no point in this country is more than 85 miles from the coast.',
+          'Ancient thinkers like Socrates, Plato, and Aristotle laid the foundations of Western philosophy and science here.',
+          'The first recorded Olympic Games were held in this region in 776 BC in honor of the sky god Zeus.',
+          'Its blue-and-white striped flag reflects its maritime heritage, and its ancient city-states pioneered early citizen democracy.',
+          'Its capital is Athens, where the marble columns of the Parthenon still crown the rocky hilltop of the Acropolis.'
+        ]
+      },
+
+      /* ---------------- FAMOUS FIGURES (7) ---------------- */
+      {
+        id: 'fig_mariecurie',
+        category: 'figures',
+        categoryLabel: 'Famous Figures',
+        name: 'Marie Curie',
+        subtitle: 'Physicist & Chemist • 1867–1934',
+        icon: 'fa-radiation',
+        fact: 'First woman to win a Nobel Prize and the only person in history to win Nobel Prizes in two different scientific fields (Physics and Chemistry).',
+        clues: [
+          'Born Maria Skłodowska in Warsaw, she attended an underground "Flying University" because women were barred from higher education in Poland.',
+          'She coined the term "radioactivity" and isolated two brand-new chemical elements, polonium and radium, from tons of ore.',
+          'During World War I, she equipped mobile X-ray vans—nicknamed "Little Curies"—to help battlefield surgeons locate shrapnel.',
+          'Her laboratory notebooks from the 1890s are still so radioactive today that they must be stored in lead-lined boxes.',
+          'She was the first woman to win a Nobel Prize and remains the only person ever to win Nobel Prizes in both Physics and Chemistry.'
+        ]
+      },
+      {
+        id: 'fig_mandela',
+        category: 'figures',
+        categoryLabel: 'Famous Figures',
+        name: 'Nelson Mandela',
+        subtitle: 'Human Rights Leader & President • 1918–2013',
+        icon: 'fa-dove',
+        fact: 'Spent 27 years imprisoned for resisting racial segregation before becoming South Africa’s first Black president in 1994.',
+        clues: [
+          'Born into the Thembu royal family, he was given the English name "Nelson" on his first day of primary school by his teacher.',
+          'Trained as a lawyer, he co-founded South Africa’s first Black-owned law firm in Johannesburg in 1952.',
+          'He spent 27 years imprisoned—most of them in a tiny cell on Robben Island—for resisting state-enforced racial segregation.',
+          'After his release in 1990, he shared the 1993 Nobel Peace Prize with F.W. de Klerk for dismantling the system of Apartheid.',
+          'Affectionately known by his clan name Madiba, he became South Africa’s first Black president in 1994.'
+        ]
+      },
+      {
+        id: 'fig_tesla',
+        category: 'figures',
+        categoryLabel: 'Famous Figures',
+        name: 'Nikola Tesla',
+        subtitle: 'Electrical Engineer & Inventor • 1856–1943',
+        icon: 'fa-bolt',
+        fact: 'Pioneered modern alternating current (AC) electricity, induction motors, wireless radio concepts, and the high-voltage Tesla coil.',
+        clues: [
+          'Born during a fierce lightning storm in 1856, this Serbian-American inventor possessed a photographic memory and spoke eight languages.',
+          'After immigrating to New York in 1884, he briefly worked for Thomas Edison before leaving over a bitter dispute about electrical systems.',
+          'He partnered with George Westinghouse to win the "War of the Currents," illuminating the 1893 Chicago World’s Fair.',
+          'He built a towering experimental laboratory at Wardenclyffe on Long Island hoping to transmit free wireless power across the globe.',
+          'He invented the high-voltage resonant transformer coil that bears his name, and a major electric car company is named in his honor.'
+        ]
+      },
+      {
+        id: 'fig_fridakahlo',
+        category: 'figures',
+        categoryLabel: 'Famous Figures',
+        name: 'Frida Kahlo',
+        subtitle: 'Surrealist & Folk Painter • 1907–1954',
+        icon: 'fa-palette',
+        fact: 'Celebrated Mexican painter famous for deeply symbolic self-portraits, bold colors, and indigenous Tehuana fashion.',
+        clues: [
+          'Surviving polio as a child and a devastating bus accident at age 18, she began painting while immobilized in a full-body plaster cast.',
+          'A mirror suspended above her bed allowed her to use herself as her primary model, resulting in 55 deeply personal self-portraits.',
+          'She lived and worked in "La Casa Azul" (The Blue House) in Coyoacán and had a famous marriage with muralist Diego Rivera.',
+          'Her vibrant canvases weave Mexican folk art, monkeys, and parrots into surreal explorations of identity and resilience.',
+          'This iconic Mexican painter is instantly recognizable by her traditional Tehuana dresses, floral headbands, and signature unibrow.'
+        ]
+      },
+      {
+        id: 'fig_armstrong',
+        category: 'figures',
+        categoryLabel: 'Famous Figures',
+        name: 'Neil Armstrong',
+        subtitle: 'Aerospace Engineer & Astronaut • 1930–2012',
+        icon: 'fa-user-astronaut',
+        fact: 'Commander of NASA’s Apollo 11 mission and the first human being to walk on the surface of the Moon on July 20, 1969.',
+        clues: [
+          'He earned his student pilot’s license on his 16th birthday—before he even had a driver’s license—and later flew the rocket-powered X-15.',
+          'In 1966, he commanded Gemini 8 and narrowly averted disaster by regaining control of a violently spinning spacecraft in orbit.',
+          'With less than 30 seconds of fuel remaining, he manually piloted the lunar module Eagle past a boulder-strewn crater to land safely.',
+          'He stepped onto the dusty surface of the Sea of Tranquility on July 20, 1969, alongside fellow astronaut Buzz Aldrin.',
+          'Commanding Apollo 11, he became the first human to walk on the Moon, calling it "one small step for man, one giant leap for mankind."'
+        ]
+      },
+      {
+        id: 'fig_adalovelace',
+        category: 'figures',
+        categoryLabel: 'Famous Figures',
+        name: 'Ada Lovelace',
+        subtitle: 'Mathematician & Computing Pioneer • 1815–1852',
+        icon: 'fa-code',
+        fact: 'Wrote the first algorithm intended to be processed by a machine, earning recognition as the world’s first computer programmer.',
+        clues: [
+          'The only legitimate child of Romantic poet Lord Byron, she was steered toward mathematics by her mother to prevent poetic "madness."',
+          'As a teenager, she became fascinated by mechanical engineering and began collaborating with inventor Charles Babbage.',
+          'While translating an Italian article on Babbage’s proposed Analytical Engine, she added her own extensive "Notes" three times longer than the original.',
+          'She foresaw that computing machines could go beyond pure number crunching to compose music and create graphics.',
+          'Her step-by-step method for calculating Bernoulli numbers is recognized as the world’s first computer program, and a programming language bears her name.'
+        ]
+      },
+      {
+        id: 'fig_pele',
+        category: 'figures',
+        categoryLabel: 'Famous Figures',
+        name: 'Pelé',
+        subtitle: 'Football (Soccer) Legend • 1940–2022',
+        icon: 'fa-futbol',
+        fact: 'Brazilian forward Edson Arantes do Nascimento, the only footballer in history to win three FIFA World Cup trophies.',
+        clues: [
+          'Growing up in poverty in Brazil, he practiced dribbling using a grapefruit or a sock stuffed with newspapers tied with string.',
+          'At just 17 years old, he stunned the world by scoring a hat-trick in the semifinal and two goals in the 1958 World Cup Final in Sweden.',
+          'He spent nearly his entire club career with Santos FC, popularizing the acrobatic bicycle kick and the iconic #10 jersey.',
+          'Named FIFA’s Co-Player of the Century, he scored over 1,200 career goals and helped pioneer "O Jogo Bonito" (The Beautiful Game).',
+          'Nicknamed "O Rei" (The King), this Brazilian superstar remains the only footballer in history to win three FIFA World Cup trophies.'
+        ]
+      },
+
+      /* ---------------- ANIMALS & NATURE (6) ---------------- */
+      {
+        id: 'ani_octopus',
+        category: 'animals',
+        categoryLabel: 'Animals & Nature',
+        name: 'Octopus',
+        subtitle: 'Cephalopod • Marine Mollusk',
+        icon: 'fa-water',
+        fact: 'Intelligent soft-bodied marine mollusk with three hearts, blue copper-based blood, and eight suction-cupped arms.',
+        clues: [
+          'This marine animal has three hearts—two pump blood to its gills, while the third stops beating whenever it swims.',
+          'Its blood is blue because it uses copper-rich hemocyanin instead of iron-based hemoglobin to transport oxygen in cold water.',
+          'Roughly two-thirds of its neurons are located inside its limbs rather than its central brain, allowing each limb to taste and act independently.',
+          'Having no bones at all, it can squeeze its entire body through any opening larger than its hard parrot-like beak.',
+          'This master of camouflage sprays dark ink to escape predators and uses eight suction-cupped arms to explore the ocean floor.'
+        ]
+      },
+      {
+        id: 'ani_komodo',
+        category: 'animals',
+        categoryLabel: 'Animals & Nature',
+        name: 'Komodo Dragon',
+        subtitle: 'Monitor Lizard • Indonesian Islands',
+        icon: 'fa-dragon',
+        fact: 'The largest living species of lizard on Earth, growing up to 10 feet long with serrated teeth and a venomous bite.',
+        clues: [
+          'Female members of this reptile species are capable of parthenogenesis—laying fertile eggs without any male partner.',
+          'Like snakes, it uses a long, yellow forked tongue to sample airborne scent particles and track prey from miles away.',
+          'Found only on a handful of volcanic islands in Indonesia, juveniles climb trees to avoid being eaten by cannibalistic adults.',
+          'Equipped with serrated shark-like teeth and venom glands that prevent blood clotting, it can take down large prey.',
+          'Growing up to 10 feet long and weighing over 150 pounds, this Indonesian giant is the largest living lizard on Earth.'
+        ]
+      },
+      {
+        id: 'ani_snowleopard',
+        category: 'animals',
+        categoryLabel: 'Animals & Nature',
+        name: 'Snow Leopard',
+        subtitle: 'Alpine Big Cat • Central Asia',
+        icon: 'fa-cat',
+        fact: 'Elusive high-altitude feline with thick smoky-gray fur, oversized snowshoe paws, and an extra-long furry tail.',
+        clues: [
+          'Unlike lions or tigers, this big cat lacks the vocal cord structure needed to roar, communicating instead with chuffs, growls, and yowls.',
+          'Its extra-wide, fur-covered paws act like natural snowshoes, distributing its weight across deep mountain drifts.',
+          'It possesses a remarkably thick tail nearly as long as its entire body, used both for balance on cliffs and as a warm scarf while sleeping.',
+          'Adapted to thin, freezing air above 10,000 feet in the Himalayas, its nasal cavities warm icy air before it reaches its lungs.',
+          'Nicknamed the "Ghost of the Mountains," this spotted white-and-gray feline stalks steep rocky peaks across Central Asia.'
+        ]
+      },
+      {
+        id: 'ani_narwhal',
+        category: 'animals',
+        categoryLabel: 'Animals & Nature',
+        name: 'Narwhal',
+        subtitle: 'Toothed Whale • Arctic Ocean',
+        icon: 'fa-fish-fins',
+        fact: 'Medium-sized Arctic whale whose males grow a spiral canine tusk up to 10 feet long filled with millions of sensory nerves.',
+        clues: [
+          'In medieval Europe, sailors sold parts of this Arctic animal as genuine unicorn horns worth more than their weight in gold.',
+          'Unlike most whales, it has no dorsal fin on its back, which helps it swim safely beneath thick sheets of Arctic sea ice.',
+          'Its signature spiraling appendage is actually an overgrown left canine tooth packed with millions of sensitive nerve endings.',
+          'Closely related to the beluga whale, it dives up to a mile deep in frigid waters off Greenland and Canada to hunt fish and squid.',
+          'Often called the "Unicorn of the Sea," this Arctic whale is famous for the long spiral tusk protruding from its head.'
+        ]
+      },
+      {
+        id: 'ani_honeybee',
+        category: 'animals',
+        categoryLabel: 'Animals & Nature',
+        name: 'Honeybee',
+        subtitle: 'Social Pollinator Insect • Apis',
+        icon: 'fa-bugs',
+        fact: 'Social hive insect that communicates flower locations through a "waggle dance" and converts nectar into golden honey.',
+        clues: [
+          'To share the exact compass direction and distance to a patch of flowers, scouts perform a figure-eight "waggle dance" inside the dark nest.',
+          'Its wings beat roughly 200 times per second, generating both lift and the distinctive buzzing sound heard in summer gardens.',
+          'A single colony can contain up to 60,000 sterile female workers, a few hundred male drones, and one fertile queen.',
+          'Responsible for pollinating roughly one-third of the crops humans eat, it stores nectar inside hexagonal beeswax cells.',
+          'This black-and-yellow striped insect lives in hives and transforms flower nectar into sweet golden honey.'
+        ]
+      },
+      {
+        id: 'ani_monarch',
+        category: 'animals',
+        categoryLabel: 'Animals & Nature',
+        name: 'Monarch Butterfly',
+        subtitle: 'Migratory Insect • Danaus plexippus',
+        icon: 'fa-feather-pointed',
+        fact: 'North American butterfly famous for its vibrant orange-and-black wings and 3,000-mile multi-generational migration.',
+        clues: [
+          'As a caterpillar, it feeds exclusively on toxic milkweed plants, storing the bitter compounds inside its body to deter hungry birds.',
+          'Its bright warning coloration is mimicked by a harmless look-alike species called the Viceroy to trick predators.',
+          'No single individual completes the entire round-trip journey; instead, it takes four successive generations each year to finish the cycle.',
+          'Every autumn, millions travel up to 3,000 miles from Canada and the US to overwinter in the mountain fir forests of central Mexico.',
+          'Named after royalty, this iconic North American butterfly has vibrant orange wings veined with black and bordered with white spots.'
+        ]
+      },
+
+      /* ---------------- MOVIES & CHARACTERS (6) ---------------- */
+      {
+        id: 'pop_indianajones',
+        category: 'popculture',
+        categoryLabel: 'Movies & Characters',
+        name: 'Indiana Jones',
+        subtitle: 'Film Adventurer • Lucasfilm',
+        icon: 'fa-hat-cowboy',
+        fact: 'Archaeology professor Henry Jones Jr., portrayed by Harrison Ford, famous for his brown fedora, bullwhip, and fear of snakes.',
+        clues: [
+          'George Lucas originally named this character "Indiana Smith" after his Alaskan Malamute dog before Steven Spielberg suggested changing the surname.',
+          'By day, he teaches mild-mannered archaeology lectures at Marshall College wearing tweed suits and round glasses.',
+          'Despite braving ancient booby traps, rolling boulders, and rival treasure hunters, he has an intense phobia of snakes.',
+          'His adventures revolve around recovering historical relics like the Ark of the Covenant and the Holy Grail.',
+          'Played by Harrison Ford, this globe-trotting archaeologist never leaves home without his brown fedora hat and coiled bullwhip.'
+        ]
+      },
+      {
+        id: 'pop_sherlock',
+        category: 'popculture',
+        categoryLabel: 'Movies & Characters',
+        name: 'Sherlock Holmes',
+        subtitle: 'Literary & Screen Detective • Arthur Conan Doyle',
+        icon: 'fa-magnifying-glass',
+        fact: 'Victorian London consulting detective residing at 221B Baker Street alongside his loyal biographer Dr. John Watson.',
+        clues: [
+          'Created by Scottish physician Sir Arthur Conan Doyle in 1887, his powers of deduction were inspired by a real-life medical professor.',
+          'In the original stories, he never actually uttered the exact phrase "Elementary, my dear Watson," though he did say both words separately.',
+          'He plays the violin to help himself think, conducts chemical experiments, and matches wits with criminal mastermind Professor Moriarty.',
+          'He shares a famous Victorian London apartment at 221B Baker Street with his loyal friend and chronicler, Dr. John Watson.',
+          'Often pictured with a magnifying glass and deerstalker cap, he is literature’s most famous consulting detective.'
+        ]
+      },
+      {
+        id: 'pop_darthvader',
+        category: 'popculture',
+        categoryLabel: 'Movies & Characters',
+        name: 'Darth Vader',
+        subtitle: 'Sci-Fi Sith Lord • Star Wars',
+        icon: 'fa-jedi',
+        fact: 'Sith Lord formerly known as Anakin Skywalker, voiced by James Earl Jones inside iconic black life-support armor.',
+        clues: [
+          'In the original 1977 film, three different performers brought him to life: one inside the suit, one for the voice, and one for his unmasked face.',
+          'His iconic mechanical breathing sound was created by sound designer Ben Burtt recording a scuba regulator inside a snorkel.',
+          'Once a promising Jedi Knight named Anakin Skywalker, he fell to the Dark Side in a desperate attempt to save his wife Padmé.',
+          'Wearing a black cape and life-support armor, he serves as supreme enforcer for Emperor Palpatine and commands the Death Star.',
+          'Wielding a crimson lightsaber, this Star Wars Sith Lord reveals a shocking secret to Luke Skywalker: "No, I am your father."'
+        ]
+      },
+      {
+        id: 'pop_walle',
+        category: 'popculture',
+        categoryLabel: 'Movies & Characters',
+        name: 'WALL-E',
+        subtitle: 'Animated Robot • Pixar (2008)',
+        icon: 'fa-robot',
+        fact: 'Solar-powered trash-compacting robot left on an abandoned Earth who follows a sleek probe named EVE aboard the Axiom.',
+        clues: [
+          'The first 35 minutes of this 2008 animated film contain almost no spoken human dialogue, relying on pantomime and expressive mechanical chirps.',
+          'His binocular-style eyes were inspired by a pair of binoculars director Andrew Stanton held up to his face at a baseball game.',
+          'Left behind on a garbage-covered Earth in the 29th century, his only companion is a loyal pet cockroach named Hal.',
+          'He collects quirky human treasures like a Rubik’s Cube, a spork, and a VHS tape of Hello, Dolly! inside his storage truck.',
+          'This lovable Pixar trash-compacting robot follows a sleek white probe named EVE aboard the starliner Axiom to save a tiny green plant.'
+        ]
+      },
+      {
+        id: 'pop_mario',
+        category: 'popculture',
+        categoryLabel: 'Movies & Characters',
+        name: 'Mario',
+        subtitle: 'Video Game Icon • Nintendo',
+        icon: 'fa-gamepad',
+        fact: 'Created by Shigeru Miyamoto, originally "Jumpman" in Donkey Kong, and the heroic plumber of the Mushroom Kingdom.',
+        clues: [
+          'When he debuted in a 1981 arcade game, he was called "Jumpman" and worked as a carpenter rather than a plumber.',
+          'His signature red cap and thick mustache were originally drawn to solve the technical difficulty of animating hair and a mouth in low-resolution pixels.',
+          'He was named after Mario Segale, the landlord who rented warehouse space to Nintendo of America in the early 1980s.',
+          'Alongside his taller green-clad brother Luigi, he eats Super Mushrooms and Fire Flowers to power up.',
+          'Nintendo’s cheerful Italian plumber hero who races go-karts and rescues Princess Peach from Bowser in the Mushroom Kingdom.'
+        ]
+      },
+      {
+        id: 'pop_blackpanther',
+        category: 'popculture',
+        categoryLabel: 'Movies & Characters',
+        name: "Black Panther (T'Challa)",
+        subtitle: 'Marvel Superhero • King of Wakanda',
+        icon: 'fa-shield-cat',
+        fact: 'Ruler of the hidden technologically advanced African nation of Wakanda, protected by a kinetic-absorbing Vibranium suit.',
+        clues: [
+          'Debuting in Fantastic Four #52 in 1966, he was the first superhero of African descent in mainstream American comic books.',
+          'His enhanced strength, speed, and senses come from consuming a sacred Heart-Shaped Herb.',
+          'He rules an isolated, ultra-advanced East African nation that escaped colonization by hiding behind holographic camouflage.',
+          'His sleek clawed suit is woven from Vibranium—a rare meteorite metal that absorbs kinetic energy and releases it in purple shockwaves.',
+          'Portrayed on screen by Chadwick Boseman, King T’Challa defends Wakanda with the rallying cry "Wakanda Forever!"'
+        ]
+      },
+
+      /* ---------------- SCIENCE & INVENTIONS (6) ---------------- */
+      {
+        id: 'sci_printingpress',
+        category: 'science',
+        categoryLabel: 'Science & Inventions',
+        name: 'The Printing Press',
+        subtitle: '15th-Century Invention • Johannes Gutenberg',
+        icon: 'fa-book-open',
+        fact: 'Movable metal type mechanical press developed around 1440 that ignited the European Renaissance and information revolution.',
+        clues: [
+          'Adapted from traditional screw presses used to squeeze olives and grapes for wine, this invention transformed human communication around 1440.',
+          'Its key breakthrough was reusable, hand-cast metal letter blocks arranged in frames and coated with oil-based ink.',
+          'Before this machine, a single book could take a scribe months or years to copy by hand onto parchment.',
+          'Developed by German goldsmith Johannes Gutenberg in Mainz, its first major mass-produced work was a 42-line Latin Bible.',
+          'This movable-type mechanical device enabled the rapid mass production of books, newspapers, and pamphlets across Europe.'
+        ]
+      },
+      {
+        id: 'sci_penicillin',
+        category: 'science',
+        categoryLabel: 'Science & Inventions',
+        name: 'Penicillin',
+        subtitle: 'Medical Discovery • Alexander Fleming (1928)',
+        icon: 'fa-capsules',
+        fact: 'The world’s first true antibiotic, discovered accidentally in 1928 from blue-green mold growing on a contaminated petri dish.',
+        clues: [
+          'Returning from a summer vacation in 1928, a Scottish bacteriologist noticed a fuzzy blue-green spot contaminating an unwashed petri dish.',
+          'Around the mysterious spot was a clear, bacteria-free halo where deadly Staphylococcus colonies had been completely dissolved.',
+          'Later mass-produced during World War II by Howard Florey and Ernst Chain, it saved millions of soldiers from infected wounds.',
+          'Discovered by Sir Alexander Fleming, it ushered in the modern era of medicine and earned him the 1945 Nobel Prize.',
+          'Derived from a common mold, this life-saving medicine became the world’s first widely used antibiotic.'
+        ]
+      },
+      {
+        id: 'sci_hubble',
+        category: 'science',
+        categoryLabel: 'Science & Inventions',
+        name: 'Hubble Space Telescope',
+        subtitle: 'Orbital Observatory • Launched 1990',
+        icon: 'fa-satellite',
+        fact: 'NASA/ESA space observatory orbiting Earth since 1990 that captured iconic deep-space images like the Pillars of Creation.',
+        clues: [
+          'Shortly after its 1990 launch aboard the Space Shuttle Discovery, astronomers discovered a microscopic flaw in its primary mirror that blurred images.',
+          'In 1993, spacewalking astronauts installed corrective optics in orbit, restoring its vision to razor sharpness.',
+          'Orbiting 340 miles above Earth’s distorting atmosphere, it helped pinpoint the age of the universe at 13.8 billion years.',
+          'Named after the American astronomer who proved galaxies exist beyond the Milky Way, it captured the famous "Pillars of Creation" photo.',
+          'Operating for over three decades before being joined by the James Webb telescope, this famous NASA observatory orbits Earth.'
+        ]
+      },
+      {
+        id: 'sci_aurora',
+        category: 'science',
+        categoryLabel: 'Science & Inventions',
+        name: 'Aurora Borealis',
+        subtitle: 'Atmospheric Phenomenon • Polar Skies',
+        icon: 'fa-wand-magic-sparkles',
+        fact: 'Natural light display in high-latitude skies caused by solar wind particles colliding with gases in Earth’s upper atmosphere.',
+        clues: [
+          'Named in 1619 by Galileo Galilei after the Roman goddess of dawn, this phenomenon also has a southern twin called the Aurora Australis.',
+          'It begins 93 million miles away when coronal mass ejections from the Sun hurl charged plasma particles toward Earth.',
+          'Earth’s magnetic field funnels these solar particles toward the poles, where they collide with atmospheric gases 60 miles up.',
+          'Excited oxygen atoms emit glowing emerald-green and crimson light, while nitrogen molecules produce shimmering purples and blues.',
+          'Commonly called the "Northern Lights," these dancing ribbons of color illuminate night skies across Alaska, Canada, and Scandinavia.'
+        ]
+      },
+      {
+        id: 'sci_compass',
+        category: 'science',
+        categoryLabel: 'Science & Inventions',
+        name: 'Magnetic Compass',
+        subtitle: 'Navigation Instrument • Ancient China',
+        icon: 'fa-compass',
+        fact: 'Navigational tool using a magnetized needle aligned with Earth’s magnetic field to indicate cardinal directions.',
+        clues: [
+          'Invented during China’s Han Dynasty around the 2nd century BC, early versions used a spoon carved from lodestone balanced on a bronze plate.',
+          'Originally used for fortune-telling and harmonizing buildings before sailors adapted it for ocean voyages in the 11th century.',
+          'It works because Earth’s liquid iron outer core generates a giant planetary magnetic field with north and south poles.',
+          'Unlike sundials or sextants, this pocket-sized instrument works reliably even in thick fog, heavy clouds, or pitch darkness.',
+          'Featuring a freely rotating needle that always points toward magnetic north, this essential tool keeps hikers and sailors from getting lost.'
+        ]
+      },
+      {
+        id: 'sci_steamengine',
+        category: 'science',
+        categoryLabel: 'Science & Inventions',
+        name: 'Steam Engine',
+        subtitle: 'Industrial Revolution Machine • James Watt',
+        icon: 'fa-train',
+        fact: 'External combustion heat engine that uses boiling water vapor to drive pistons and wheels, powering factories, ships, and trains.',
+        clues: [
+          'Early versions designed by Thomas Newcomen in 1712 were used almost exclusively to pump floodwater out of deep coal mines.',
+          'In the 1760s, Scottish engineer James Watt dramatically improved its efficiency by adding a separate condenser chamber.',
+          'To market his invention to buyers accustomed to draft animals, Watt coined the unit of measurement known as "horsepower."',
+          'Burning coal or wood to boil water, it converted thermal pressure into back-and-forth piston motion that turned heavy flywheels.',
+          'This breakthrough machine sparked the Industrial Revolution and powered early factory mills, paddlewheel boats, and locomotives.'
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       3. APPLICATION STATE & TEAM THEME TOKENS
+       ===================================================================== */
+    const REWARD_TIERS = [500, 400, 300, 200, 100];
+
+    const TEAM_STYLES = [
+      { badge: 'bg-neon-cyan/20 text-neon-cyan border-neon-cyan/40', border: 'border-neon-cyan/40', text: 'text-neon-cyan' },
+      { badge: 'bg-neon-fuchsia/20 text-neon-fuchsia border-neon-fuchsia/40', border: 'border-neon-fuchsia/40', text: 'text-neon-fuchsia' },
+      { badge: 'bg-neon-gold/20 text-neon-gold border-neon-gold/40', border: 'border-neon-gold/40', text: 'text-neon-gold' },
+      { badge: 'bg-neon-emerald/20 text-neon-emerald border-neon-emerald/40', border: 'border-neon-emerald/40', text: 'text-neon-emerald' },
+      { badge: 'bg-neon-violet/25 text-purple-200 border-neon-violet/50', border: 'border-neon-violet/50', text: 'text-purple-300' },
+      { badge: 'bg-neon-rose/20 text-rose-300 border-neon-rose/40', border: 'border-neon-rose/40', text: 'text-rose-300' },
+      { badge: 'bg-sky-500/20 text-sky-300 border-sky-400/40', border: 'border-sky-400/40', text: 'text-sky-300' },
+      { badge: 'bg-amber-500/20 text-amber-300 border-amber-400/40', border: 'border-amber-400/40', text: 'text-amber-300' }
+    ];
+
+    let selectedCategory = 'mixed';
+    let selectedRoundCount = 10;
+
+    let teams = [
+      { id: 1, name: 'Team Cipher', score: 0, styleIdx: 0 },
+      { id: 2, name: 'Team Nebula', score: 0, styleIdx: 1 },
+      { id: 3, name: 'Team Nova', score: 0, styleIdx: 2 }
+    ];
+
+    let activeDeck = [];
+    let currentRoundIndex = 0;
+    let activeClueLevel = 0; // 0 = Clue 1 (500 PTS) ... 4 = Clue 5 (100 PTS)
+    let isAnswerRevealed = false;
+    let roundWinnerTeamId = null;
+
+    // Chronological Lock-In Priority Queue
+    // Entry: { teamId, teamName, styleIdx, clueStage, frozenPoints, status: 'pending' | 'winner' | 'wrong' }
+    let lockInQueue = [];
+
+    /* =====================================================================
+       4. INITIALIZATION & NAVIGATION
+       ===================================================================== */
+    window.onload = () => {
+      renderLandingCategories();
+      renderLandingTeams();
+      setupKeyboardShortcuts();
+    };
+
+    function goToLanding() {
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('flex');
+      document.getElementById('screen-podium').classList.add('hidden');
+      document.getElementById('screen-podium').classList.remove('flex');
+      document.getElementById('screen-landing').classList.remove('hidden');
+      document.getElementById('header-round-pill').classList.add('hidden');
+    }
+
+    function showGameScreen() {
+      document.getElementById('screen-landing').classList.add('hidden');
+      document.getElementById('screen-podium').classList.add('hidden');
+      document.getElementById('screen-podium').classList.remove('flex');
+      document.getElementById('screen-game').classList.remove('hidden');
+      document.getElementById('screen-game').classList.add('flex');
+      document.getElementById('header-round-pill').classList.remove('hidden');
+    }
+
+    function showPodiumScreen() {
+      document.getElementById('screen-landing').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('flex');
+      document.getElementById('screen-podium').classList.remove('hidden');
+      document.getElementById('screen-podium').classList.add('flex');
+      document.getElementById('header-round-pill').classList.add('hidden');
+    }
+
+    /* =====================================================================
+       5. LANDING PAGE SETUP LOGIC
+       ===================================================================== */
+    function renderLandingCategories() {
+      const container = document.getElementById('landing-category-grid');
+      if (!container) return;
+
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isSelected = cat.id === selectedCategory;
+        const count = cat.id === 'mixed'
+          ? MYSTERY_DATABASE.length
+          : MYSTERY_DATABASE.filter(m => m.category === cat.id).length;
+
+        return `
+          <button onclick="selectCategory('${cat.id}')" class="p-4 rounded-2xl border text-left transition flex items-center justify-between gap-3 ${
+            isSelected
+              ? 'bg-gradient-to-r from-neon-violet/35 to-neon-fuchsia/25 border-neon-fuchsia shadow-lg shadow-neon-fuchsia/20 text-white'
+              : 'bg-obsidian-900/90 border-purple-800/50 hover:border-purple-500 text-purple-200'
+          }">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-obsidian-950 border border-purple-800/70 flex items-center justify-center ${cat.accent} text-lg shrink-0">
+                <i class="fa-solid ${cat.icon}"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="font-cyber font-black text-xs sm:text-sm truncate">${escapeHtml(cat.name)}</div>
+                <div class="text-[11px] text-purple-300/70 truncate">${escapeHtml(cat.desc)}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-obsidian-950 border border-purple-800/60 font-cyber font-bold text-[10px] text-neon-cyan shrink-0">
+              ${count}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      selectedCategory = catId;
+      renderLandingCategories();
+    }
+
+    function selectRoundCount(val) {
+      selectedRoundCount = val;
+      document.querySelectorAll('.len-btn').forEach(btn => {
+        btn.className = 'len-btn py-3.5 px-4 rounded-2xl bg-obsidian-900 border border-purple-800/60 hover:border-neon-fuchsia text-purple-200 font-cyber font-bold text-xs sm:text-sm transition';
+      });
+      const active = document.getElementById(`len-btn-${val}`);
+      if (active) {
+        active.className = 'len-btn py-3.5 px-4 rounded-2xl bg-gradient-to-r from-neon-violet to-neon-fuchsia border border-neon-fuchsia text-white font-cyber font-black text-xs sm:text-sm shadow-lg shadow-neon-fuchsia/25 transition';
+      }
+    }
+
+    function renderLandingTeams() {
+      const container = document.getElementById('landing-teams-grid');
+      if (!container) return;
+
+      container.innerHTML = teams.map((team, idx) => {
+        const style = TEAM_STYLES[team.styleIdx % TEAM_STYLES.length];
+        return `
+          <div class="p-3.5 rounded-2xl bg-obsidian-900/95 border ${style.border} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0 flex-grow">
+              <span class="w-7 h-7 rounded-lg ${style.badge} border font-cyber font-black text-xs flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </span>
+              <input
+                type="text"
+                value="${escapeHtml(team.name)}"
+                onchange="renameTeam(${team.id}, this.value)"
+                aria-label="Team ${idx + 1} Name"
+                class="bg-transparent font-cyber font-bold text-xs sm:text-sm text-white focus:outline-none border-b border-transparent focus:border-neon-cyan w-full truncate"
+              />
+            </div>
+            <button
+              onclick="removeLandingTeam(${team.id})"
+              ${teams.length <= 2 ? 'disabled' : ''}
+              class="p-1.5 text-purple-400/60 hover:text-neon-rose disabled:opacity-25 transition shrink-0"
+              title="Remove Team"
+            >
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const addBtn = document.getElementById('btn-add-team');
+      if (addBtn) {
+        addBtn.disabled = teams.length >= 8;
+        addBtn.classList.toggle('opacity-40', teams.length >= 8);
+      }
+    }
+
+    function addLandingTeam() {
+      if (teams.length >= 8) {
+        showToast('Maximum of 8 teams reached.', 'warning');
+        return;
+      }
+      const defaultNames = ['Team Zenith', 'Team Orbit', 'Team Vortex', 'Team Prism', 'Team Eclipse', 'Team Apex', 'Team Pulse', 'Team Quantum'];
+      const nextStyleIdx = teams.length % TEAM_STYLES.length;
+      teams.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        name: defaultNames[teams.length] || `Team ${teams.length + 1}`,
+        score: 0,
+        styleIdx: nextStyleIdx
+      });
+      renderLandingTeams();
+    }
+
+    function removeLandingTeam(teamId) {
+      if (teams.length <= 2) return;
+      teams = teams.filter(t => t.id !== teamId);
+      renderLandingTeams();
+    }
+
+    function renameTeam(teamId, newName) {
+      const team = teams.find(t => t.id === teamId);
+      if (team && newName.trim()) {
+        team.name = newName.trim();
+      }
+    }
+
+    /* =====================================================================
+       6. GAME SESSION & ROUND ENGINE
+       ===================================================================== */
+    function shuffleArray(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGameSession() {
+      if (teams.length < 2) {
+        showToast('Please configure at least 2 teams to start.', 'warning');
+        return;
+      }
+
+      const pool = selectedCategory === 'mixed'
+        ? MYSTERY_DATABASE
+        : MYSTERY_DATABASE.filter(m => m.category === selectedCategory);
+
+      const shuffled = shuffleArray(pool);
+      activeDeck = selectedRoundCount === 'all'
+        ? shuffled
+        : shuffled.slice(0, Math.min(Number(selectedRoundCount), shuffled.length));
+
+      teams.forEach(t => { t.score = 0; });
+      currentRoundIndex = 0;
+      initRoundState();
+      showGameScreen();
+      showToast(`CIPHER 5 started! ${activeDeck.length} mysteries queued.`, 'success');
+    }
+
+    function initRoundState() {
+      activeClueLevel = 0;
+      isAnswerRevealed = false;
+      roundWinnerTeamId = null;
+      lockInQueue = [];
+      renderPlayArena();
+    }
+
+    function renderPlayArena() {
+      if (!activeDeck || currentRoundIndex >= activeDeck.length) {
+        renderVictoryPodium();
+        showPodiumScreen();
+        return;
+      }
+
+      const mystery = activeDeck[currentRoundIndex];
+      const activePts = REWARD_TIERS[activeClueLevel];
+
+      // Update Header & Top Status Bar
+      document.getElementById('header-current-round').innerText = currentRoundIndex + 1;
+      document.getElementById('header-total-rounds').innerText = activeDeck.length;
+      document.getElementById('arena-round-current').innerText = currentRoundIndex + 1;
+      document.getElementById('arena-round-total').innerText = activeDeck.length;
+
+      const catObj = CATEGORIES.find(c => c.id === mystery.category) || CATEGORIES[0];
+      document.getElementById('arena-topic-icon').className = `fa-solid ${catObj.icon} text-neon-fuchsia`;
+      document.getElementById('arena-topic-name').innerText = mystery.categoryLabel.toUpperCase();
+
+      document.getElementById('arena-active-reward').innerText = `${activePts} PTS`;
+      document.getElementById('lockin-current-pts-hint').innerText = `${activePts} PTS`;
+
+      // Update Reveal Next Clue button state
+      const nextClueBtn = document.getElementById('btn-reveal-next-clue');
+      if (activeClueLevel >= 4) {
+        nextClueBtn.disabled = true;
+        nextClueBtn.className = 'w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-obsidian-900 border border-purple-800/50 text-purple-400/50 font-cyber font-bold text-xs sm:text-sm cursor-not-allowed flex items-center justify-center gap-2';
+        nextClueBtn.innerHTML = '<i class="fa-solid fa-check-double"></i><span>All 5 Clues Unlocked</span>';
+      } else {
+        nextClueBtn.disabled = false;
+        nextClueBtn.className = 'w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-gradient-to-r from-neon-fuchsia to-neon-violet hover:brightness-110 text-white font-cyber font-black text-xs sm:text-sm tracking-wide shadow-lg shadow-neon-fuchsia/30 transition flex items-center justify-center gap-2';
+        nextClueBtn.innerHTML = `<i class="fa-solid fa-key text-neon-cyan"></i><span>Reveal Clue ${activeClueLevel + 2} (Space)</span>`;
+      }
+
+      renderClueCards(mystery);
+      renderAnswerShowcase(mystery);
+      renderLockInButtons();
+      renderPriorityQueue();
+      renderLiveScoreboard();
+    }
+
+    function renderClueCards(mystery) {
+      const container = document.getElementById('arena-clues-list');
+      const stageLabels = [
+        'STAGE 1 • OPENING CLUE',
+        'STAGE 2 • NARROWING CONTEXT',
+        'STAGE 3 • KEY DISTINCTION',
+        'STAGE 4 • TARGETED ASSOCIATION',
+        'STAGE 5 • FINAL CIPHER CLUE'
+      ];
+      const stageBadges = [
+        'bg-neon-gold/15 text-neon-gold border-neon-gold/40',
+        'bg-neon-fuchsia/15 text-neon-fuchsia border-neon-fuchsia/40',
+        'bg-neon-cyan/15 text-neon-cyan border-neon-cyan/40',
+        'bg-neon-violet/20 text-purple-200 border-neon-violet/50',
+        'bg-neon-rose/15 text-rose-300 border-neon-rose/40'
+      ];
+
+      container.innerHTML = mystery.clues.map((clueText, idx) => {
+        const isUnlocked = idx <= activeClueLevel;
+        const isNextToUnlock = idx === activeClueLevel + 1;
+        const pts = REWARD_TIERS[idx];
+
+        if (isUnlocked) {
+          return `
+            <div class="glass-card clue-unlocked-anim rounded-2xl p-4 sm:p-5 border-purple-500/45 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-lg border font-cyber font-extrabold text-[10px] tracking-wider ${stageBadges[idx]}">
+                  ${stageLabels[idx]}
+                </span>
+                <span class="font-cyber font-black text-xs sm:text-sm text-neon-gold flex items-center gap-1">
+                  <i class="fa-solid fa-coins"></i> ${pts} PTS
+                </span>
+              </div>
+              <p class="text-sm sm:text-base font-semibold text-white leading-relaxed">
+                ${escapeHtml(clueText)}
+              </p>
+            </div>
+          `;
+        }
+
+        return `
+          <div
+            ${isNextToUnlock ? 'onclick="unlockNextClue()"' : ''}
+            class="glass-card rounded-2xl p-3.5 sm:p-4 border-purple-900/50 flex items-center justify-between gap-3 transition ${
+              isNextToUnlock
+                ? 'opacity-80 hover:opacity-100 hover:border-neon-fuchsia/60 cursor-pointer'
+                : 'opacity-45 cursor-default'
+            }"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-obsidian-950 border border-purple-800/70 text-purple-400 flex items-center justify-center font-cyber font-black text-xs shrink-0">
+                <i class="fa-solid fa-lock"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="font-cyber font-bold text-xs text-purple-300/85 truncate">${stageLabels[idx]}</div>
+                <div class="text-[11px] text-purple-400/70 truncate">
+                  ${isNextToUnlock ? 'Click or press Space to unlock next clue' : 'Locked until previous clues are revealed'}
+                </div>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-obsidian-950 border border-purple-800/60 font-cyber font-black text-xs text-neon-gold shrink-0">
+              ${pts} PTS
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function unlockNextClue() {
+      if (activeClueLevel >= 4) {
+        showToast('All 5 clues are already unlocked!', 'info');
+        return;
+      }
+      activeClueLevel++;
+      audio.playClueUnlock();
+      renderPlayArena();
+    }
+
+    function renderAnswerShowcase(mystery) {
+      const card = document.getElementById('arena-answer-card');
+      if (!isAnswerRevealed) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      card.classList.remove('hidden');
+      document.getElementById('answer-reveal-icon').innerHTML = `<i class="fa-solid ${mystery.icon || 'fa-lightbulb'}"></i>`;
+      document.getElementById('answer-reveal-subtitle').innerText = mystery.subtitle;
+      document.getElementById('answer-reveal-title').innerText = mystery.name;
+      document.getElementById('answer-reveal-fact').innerText = mystery.fact;
+    }
+
+    /* =====================================================================
+       7. REAL-TIME TEAM LOCK-IN & FIRST-CORRECT-WINS PRIORITY ENGINE
+       ===================================================================== */
+    function lockInTeamByIndex(index) {
+      if (teams[index]) {
+        lockInTeam(teams[index].id);
+      }
+    }
+
+    function lockInTeam(teamId) {
+      const team = teams.find(t => t.id === teamId);
+      if (!team) return;
+
+      if (roundWinnerTeamId !== null) {
+        showToast('A winner has already been awarded for this mystery!', 'warning');
+        return;
+      }
+
+      // Enforce single permanent lock-in per round
+      const existing = lockInQueue.find(entry => entry.teamId === teamId);
+      if (existing) {
+        showToast(`${team.name} is already locked in at ${existing.frozenPoints} PTS!`, 'warning');
+        return;
+      }
+
+      // Permanently freeze the current clue's point reward for this team
+      const frozenPts = REWARD_TIERS[activeClueLevel];
+      lockInQueue.push({
+        teamId: team.id,
+        teamName: team.name,
+        styleIdx: team.styleIdx,
+        clueStage: activeClueLevel + 1,
+        frozenPoints: frozenPts,
+        status: 'pending' // 'pending' | 'winner' | 'wrong'
+      });
+
+      audio.playLockIn();
+      renderPlayArena();
+      showToast(`${team.name} locked in at ${frozenPts} PTS (Clue ${activeClueLevel + 1})!`, 'success');
+    }
+
+    function renderLockInButtons() {
+      const container = document.getElementById('arena-lockin-buttons');
+      if (!container) return;
+
+      const currentPts = REWARD_TIERS[activeClueLevel];
+
+      container.innerHTML = teams.map((team, idx) => {
+        const style = TEAM_STYLES[team.styleIdx % TEAM_STYLES.length];
+        const lockedEntry = lockInQueue.find(item => item.teamId === team.id);
+
+        if (lockedEntry) {
+          return `
+            <div class="p-3 rounded-2xl bg-obsidian-950/90 border ${style.border} flex items-center justify-between gap-2 opacity-85">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg ${style.badge} border font-cyber font-black text-[11px] flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-lock text-[10px]"></i>
+                </span>
+                <span class="font-cyber font-bold text-xs text-white truncate">${escapeHtml(team.name)}</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-obsidian-900 border border-neon-gold/40 font-cyber font-black text-[11px] text-neon-gold shrink-0">
+                FROZEN @ ${lockedEntry.frozenPoints} PTS
+              </span>
+            </div>
+          `;
+        }
+
+        const roundClosed = roundWinnerTeamId !== null;
+        return `
+          <button
+            onclick="lockInTeam(${team.id})"
+            ${roundClosed ? 'disabled' : ''}
+            class="p-3 rounded-2xl bg-obsidian-900 hover:bg-obsidian-800 border ${style.border} hover:border-neon-fuchsia disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-between gap-2 transition group text-left"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-lg ${style.badge} border font-cyber font-black text-xs flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </span>
+              <span class="font-cyber font-bold text-xs text-purple-50 truncate">${escapeHtml(team.name)}</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-neon-fuchsia/20 group-hover:bg-neon-fuchsia text-neon-fuchsia group-hover:text-white border border-neon-fuchsia/40 font-cyber font-black text-[11px] shrink-0 transition">
+              LOCK IN (${currentPts} PTS)
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPriorityQueue() {
+      const container = document.getElementById('arena-priority-queue');
+      if (!container) return;
+
+      if (lockInQueue.length === 0) {
+        container.innerHTML = `
+          <div class="py-5 px-3 rounded-2xl bg-obsidian-950/60 border border-dashed border-purple-800/60 text-center space-y-1">
+            <div class="text-xs font-cyber font-bold text-purple-300/60">No Teams Locked In Yet</div>
+            <div class="text-[11px] text-purple-400/50">Click a team above (or press 1–${teams.length}) when they are ready to lock in.</div>
+          </div>
+        `;
+        return;
+      }
+
+      // First pending team in chronological order holds active evaluation priority
+      const activePriorityIndex = roundWinnerTeamId !== null
+        ? -1
+        : lockInQueue.findIndex(entry => entry.status === 'pending');
+
+      container.innerHTML = lockInQueue.map((entry, idx) => {
+        const isCurrentPriority = idx === activePriorityIndex;
+
+        if (entry.status === 'winner') {
+          return `
+            <div class="p-3.5 rounded-2xl bg-neon-emerald/15 border-2 border-neon-emerald space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 rounded-md bg-neon-emerald text-obsidian-950 font-cyber font-black text-[10px]">
+                    #${idx + 1} WINNER
+                  </span>
+                  <span class="font-cyber font-black text-xs sm:text-sm text-white truncate">${escapeHtml(entry.teamName)}</span>
+                </div>
+                <span class="font-cyber font-black text-xs text-neon-emerald shrink-0">
+                  +${entry.frozenPoints} PTS
+                </span>
+              </div>
+              <div class="text-[11px] text-emerald-200/80">
+                Locked at Clue ${entry.clueStage} &bull; First correct lock-in claimed the round!
+              </div>
+            </div>
+          `;
+        }
+
+        if (entry.status === 'wrong') {
+          return `
+            <div class="p-3 rounded-2xl bg-neon-rose/10 border border-neon-rose/35 opacity-65 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-neon-rose/30 text-rose-200 font-cyber font-bold text-[10px]">
+                  #${idx + 1} WRONG
+                </span>
+                <span class="font-cyber font-bold text-xs text-rose-200 line-through truncate">${escapeHtml(entry.teamName)}</span>
+              </div>
+              <span class="text-[10px] font-cyber text-rose-300/80 shrink-0">Priority Passed</span>
+            </div>
+          `;
+        }
+
+        // Status is 'pending'
+        if (roundWinnerTeamId !== null) {
+          return `
+            <div class="p-3 rounded-2xl bg-obsidian-950/70 border border-purple-900/50 opacity-55 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2 py-0.5 rounded-md bg-obsidian-900 text-purple-400 font-cyber font-bold text-[10px]">
+                  #${idx + 1}
+                </span>
+                <span class="font-cyber font-bold text-xs text-purple-300 truncate">${escapeHtml(entry.teamName)}</span>
+              </div>
+              <span class="text-[10px] font-cyber text-purple-400 shrink-0">Outranked (${entry.frozenPoints} PTS)</span>
+            </div>
+          `;
+        }
+
+        if (isCurrentPriority) {
+          return `
+            <div class="p-3.5 rounded-2xl bg-obsidian-900 border-2 border-neon-gold shadow-lg shadow-neon-gold/15 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 rounded-md bg-neon-gold text-obsidian-950 font-cyber font-black text-[10px] uppercase">
+                    #${idx + 1} ACTIVE PRIORITY
+                  </span>
+                  <span class="font-cyber font-black text-xs sm:text-sm text-white truncate">${escapeHtml(entry.teamName)}</span>
+                </div>
+                <span class="font-cyber font-black text-xs text-neon-gold shrink-0">
+                  ${entry.frozenPoints} PTS
+                </span>
+              </div>
+
+              <div class="text-[11px] text-purple-200/80">
+                Locked at <strong>Clue ${entry.clueStage}</strong> &bull; Frozen reward: <strong class="text-neon-gold">${entry.frozenPoints} PTS</strong>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <button onclick="evaluateQueueEntry(${idx}, false)" class="py-2 px-2.5 rounded-xl bg-neon-rose/20 hover:bg-neon-rose text-rose-200 hover:text-white border border-neon-rose/40 font-cyber font-bold text-[11px] transition flex items-center justify-center gap-1">
+                  <i class="fa-solid fa-xmark"></i> Mark Wrong
+                </button>
+                <button onclick="evaluateQueueEntry(${idx}, true)" class="py-2 px-2.5 rounded-xl bg-neon-emerald hover:brightness-110 text-obsidian-950 font-cyber font-black text-[11px] shadow-md shadow-neon-emerald/25 transition flex items-center justify-center gap-1">
+                  <i class="fa-solid fa-check"></i> Award +${entry.frozenPoints} PTS
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        // Pending behind an earlier active priority team
+        return `
+          <div class="p-3 rounded-2xl bg-obsidian-950/85 border border-purple-800/60 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-obsidian-900 border border-purple-700/60 text-neon-cyan font-cyber font-bold text-[10px]">
+                #${idx + 1} IN LINE
+              </span>
+              <span class="font-cyber font-bold text-xs text-purple-100 truncate">${escapeHtml(entry.teamName)}</span>
+            </div>
+            <span class="text-[11px] font-cyber font-bold text-neon-gold shrink-0">
+              ${entry.frozenPoints} PTS (Queued)
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function evaluateQueueEntry(queueIndex, isCorrect) {
+      const entry = lockInQueue[queueIndex];
+      if (!entry || entry.status !== 'pending' || roundWinnerTeamId !== null) return;
+
+      if (isCorrect) {
+        entry.status = 'winner';
+        roundWinnerTeamId = entry.teamId;
+
+        const team = teams.find(t => t.id === entry.teamId);
+        if (team) {
+          team.score += entry.frozenPoints;
+        }
+
+        isAnswerRevealed = true;
+        audio.playVictoryFanfare();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 95, spread: 75, origin: { y: 0.6 } });
+        }
+
+        showToast(`${entry.teamName} wins the round! +${entry.frozenPoints} PTS awarded!`, 'success');
+      } else {
+        entry.status = 'wrong';
+        triggerWrongGuess();
+
+        const nextPending = lockInQueue.find(item => item.status === 'pending');
+        if (nextPending) {
+          showToast(`${entry.teamName} missed! Priority passes to ${nextPending.teamName}.`, 'warning');
+        } else {
+          showToast(`${entry.teamName} missed! No other teams currently in queue.`, 'info');
+        }
+      }
+
+      renderPlayArena();
+    }
+
+    function resetRoundLockInQueue() {
+      lockInQueue = [];
+      roundWinnerTeamId = null;
+      renderPlayArena();
+      showToast('Lock-in queue cleared for this round.', 'info');
+    }
+
+    /* =====================================================================
+       8. HOST ACTIONS, SCOREBOARD & VICTORY PODIUM
+       ===================================================================== */
+    function revealAnswer() {
+      if (isAnswerRevealed) return;
+      isAnswerRevealed = true;
+      audio.playVictoryFanfare();
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 } });
+      }
+      renderPlayArena();
+    }
+
+    function nextMystery() {
+      currentRoundIndex++;
+      if (currentRoundIndex >= activeDeck.length) {
+        renderVictoryPodium();
+        showPodiumScreen();
+      } else {
+        initRoundState();
+      }
+    }
+
+    function triggerWrongGuess() {
+      audio.playWrongBuzzer(); // Completely silent
+      const arena = document.getElementById('screen-game');
+      arena.classList.remove('shake-anim');
+      void arena.offsetWidth; // Reflow to restart animation
+      arena.classList.add('shake-anim');
+      setTimeout(() => arena.classList.remove('shake-anim'), 460);
+    }
+
+    function renderLiveScoreboard() {
+      const container = document.getElementById('arena-scoreboard-grid');
+      if (!container) return;
+
+      const highestScore = Math.max(...teams.map(t => t.score));
+
+      container.innerHTML = teams.map(team => {
+        const style = TEAM_STYLES[team.styleIdx % TEAM_STYLES.length];
+        const isLeader = team.score > 0 && team.score === highestScore;
+
+        return `
+          <div class="p-3 rounded-2xl bg-obsidian-900/95 border ${isLeader ? 'border-neon-gold shadow-md shadow-neon-gold/15' : style.border} flex flex-col justify-between gap-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-cyber font-bold text-[11px] text-purple-100 truncate">${escapeHtml(team.name)}</span>
+              ${isLeader ? '<i class="fa-solid fa-crown text-neon-gold text-[10px] shrink-0"></i>' : ''}
+            </div>
+            <div class="font-cyber font-black text-lg text-neon-gold leading-tight">
+              ${team.score} <span class="text-[10px] font-semibold text-purple-300/60">PTS</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openResetScoresModal() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeResetScoresModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function confirmResetScores() {
+      teams.forEach(t => { t.score = 0; });
+      closeResetScoresModal();
+      renderLiveScoreboard();
+      showToast('All team scores reset to 0 PTS.', 'info');
+    }
+
+    function renderVictoryPodium() {
+      const sorted = [...teams].sort((a, b) => b.score - a.score);
+      const top3Container = document.getElementById('podium-top3-grid');
+      const runnersContainer = document.getElementById('podium-runners-up');
+
+      const podiumMeta = [
+        {
+          rankLabel: '1ST PLACE CHAMPION',
+          border: 'border-2 border-neon-gold bg-gradient-to-b from-neon-gold/15 to-obsidian-900',
+          accent: 'text-neon-gold',
+          icon: 'fa-crown',
+          padding: 'py-9 px-6'
+        },
+        {
+          rankLabel: '2ND PLACE SILVER',
+          border: 'border border-neon-fuchsia/70 bg-gradient-to-b from-neon-fuchsia/15 to-obsidian-900',
+          accent: 'text-neon-fuchsia',
+          icon: 'fa-medal',
+          padding: 'py-7 px-5'
+        },
+        {
+          rankLabel: '3RD PLACE BRONZE',
+          border: 'border border-neon-cyan/70 bg-gradient-to-b from-neon-cyan/15 to-obsidian-900',
+          accent: 'text-neon-cyan',
+          icon: 'fa-award',
+          padding: 'py-6 px-5'
+        }
+      ];
+
+      top3Container.innerHTML = sorted.slice(0, 3).map((team, idx) => {
+        const meta = podiumMeta[idx];
+        return `
+          <div class="glass-card rounded-3xl ${meta.border} ${meta.padding} flex flex-col items-center justify-between space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-obsidian-950 border border-purple-700/60 flex items-center justify-center ${meta.accent} text-2xl shadow-lg">
+              <i class="fa-solid ${meta.icon}"></i>
+            </div>
+            <div class="space-y-1">
+              <div class="font-cyber font-extrabold text-[11px] uppercase tracking-widest ${meta.accent}">
+                ${meta.rankLabel}
+              </div>
+              <h3 class="font-cyber font-black text-xl text-white">${escapeHtml(team.name)}</h3>
+            </div>
+            <div class="font-cyber font-black text-3xl text-neon-gold glow-gold">
+              ${team.score} <span class="text-xs font-bold text-purple-300">PTS</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (sorted.length > 3) {
+        runnersContainer.classList.remove('hidden');
+        runnersContainer.innerHTML = `
+          <div class="text-xs font-cyber font-bold uppercase tracking-widest text-purple-300/70 pb-1">
+            Additional Team Standings
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${sorted.slice(3).map((team, i) => `
+              <div class="px-4 py-2.5 rounded-xl bg-obsidian-900 border border-purple-800/50 flex items-center justify-between text-xs font-cyber">
+                <span class="text-purple-200 font-bold">#${i + 4} ${escapeHtml(team.name)}</span>
+                <span class="text-neon-gold font-black">${team.score} PTS</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        runnersContainer.classList.add('hidden');
+      }
+
+      audio.playVictoryFanfare();
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 130, spread: 95, origin: { y: 0.5 } });
+      }
+    }
+
+    /* =====================================================================
+       9. AUDIO TOGGLE, TOASTS & KEYBOARD SHORTCUTS
+       ===================================================================== */
+    function toggleAudioMute() {
+      audio.muted = !audio.muted;
+      const icon = document.getElementById('audio-status-icon');
+      const label = document.getElementById('audio-status-label');
+      if (audio.muted) {
+        icon.className = 'fa-solid fa-volume-xmark text-neon-rose';
+        if (label) label.innerText = 'MUTED';
+      } else {
+        icon.className = 'fa-solid fa-volume-high text-neon-cyan';
+        if (label) label.innerText = 'SOUND ON';
+      }
+    }
+
+    function setupKeyboardShortcuts() {
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+        const key = e.key.toUpperCase();
+        if (key === 'M') {
+          toggleAudioMute();
+          return;
+        }
+
+        // Remaining shortcuts apply when Play Arena is active
+        const gameScreen = document.getElementById('screen-game');
+        if (!gameScreen || gameScreen.classList.contains('hidden')) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          unlockNextClue();
+        } else if (key === 'R') {
+          revealAnswer();
+        } else if (key === 'N') {
+          nextMystery();
+        } else if (key === 'X') {
+          triggerWrongGuess();
+        } else if (e.key >= '1' && e.key <= '8') {
+          const teamIdx = parseInt(e.key, 10) - 1;
+          lockInTeamByIndex(teamIdx);
+        }
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const palette = {
+        success: 'bg-obsidian-800 border-neon-emerald text-emerald-200',
+        warning: 'bg-obsidian-800 border-neon-gold text-amber-200',
+        error: 'bg-obsidian-800 border-neon-rose text-rose-200',
+        info: 'bg-obsidian-800 border-neon-cyan text-purple-100'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border ${palette[type] || palette.info} shadow-2xl font-cyber font-bold text-xs flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-2`;
+      toast.innerHTML = `<i class="fa-solid fa-bolt text-neon-fuchsia shrink-0"></i><span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
